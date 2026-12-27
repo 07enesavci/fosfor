@@ -24,6 +24,15 @@ namespace Fosfor.Tests
         private IntPtr Overlay() => (IntPtr)Wait.For("katman", () => WindowTools.Of(_app.Process.Id, "Fosfor çizim katmanı").Cast<object>().FirstOrDefault());
         private AutomationElement Toolbar() => _app.Window("Fosfor araçları");
         private void Draw() => RunningApp.Press(RunningApp.ById(_main, "DrawButton"));
+        /// <summary>Pencereyi öne alıp düğmeye gerçek fareyle basar.</summary>
+        private void DrawForReal(TestWindows windows)
+        {
+            windows.Front(new IntPtr(_main.Current.NativeWindowHandle), "Fosfor");
+            WindowTools.RealClick(_app.Process.Id, RunningApp.ById(_main, "DrawButton"));
+            Overlay();
+            Thread.Sleep(400);
+        }
+
         private static bool Red(Color c) => c.R > 200 && c.G < 90 && c.B < 110;
 
         [Fact]
@@ -48,9 +57,7 @@ namespace Fosfor.Tests
         {
             using var windows = new TestWindows();
             windows.Open(System.Windows.Forms.Screen.PrimaryScreen.Bounds, Color.White, "Zemin");
-            Draw();
-            Overlay();
-            Thread.Sleep(400);
+            DrawForReal(windows);
             WindowTools.RealDrag(_app.Process.Id, (300, 400), (350, 400), (420, 400), (500, 400));
             Wait.Until("ekranda kırmızı çizgi", () => Red(ScreenPixels.At(400, 400)));
             SendKeys2.Tap(_app.Process.Id, 0x11, (byte)'Z');
@@ -85,8 +92,9 @@ namespace Fosfor.Tests
         public void Gercek_tuslar_gosterilir_yazilan_harf_gosterilmez()
         {
             using var windows = new TestWindows();
-            windows.Front(windows.Open(new Rectangle(50, 50, 300, 200), Color.White, "Yazı"));
+            var writing = windows.Open(new Rectangle(50, 50, 300, 200), Color.White, "Yazı");
             RunningApp.Press(RunningApp.ById(_main, "KeysSwitch"));
+            windows.Front(writing);
             var me = System.Diagnostics.Process.GetCurrentProcess().Id;
             SendKeys2.Tap(me, (byte)'A');
             Thread.Sleep(300);
@@ -99,11 +107,19 @@ namespace Fosfor.Tests
         [UnlockedFact]
         public void Esc_kapatir()
         {
-            Draw();
-            Overlay();
-            Thread.Sleep(400);
+            using var windows = new TestWindows();
+            DrawForReal(windows);
             SendKeys2.Tap(_app.Process.Id, 0x1B);
             Wait.Until("kapandı", () => WindowTools.Of(_app.Process.Id, "Fosfor çizim katmanı").Count == 0);
+        }
+
+        [Fact]
+        public void Cizerken_oturum_kapanirsa_temiz_kapanir()
+        {
+            Draw();
+            Overlay();
+            _app.EndSession();
+            Assert.Contains("\"TrayHintShown\":false", _app.ReadData("ayarlar.json")); // ipucu boşa harcanmaz
         }
 
         public void Dispose() => _app.Dispose();

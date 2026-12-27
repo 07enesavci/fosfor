@@ -124,6 +124,24 @@ namespace Fosfor.Tests
         }
 
         [Fact]
+        public void Alt_F4_katmani_yarim_birakmaz()
+        {
+            Drag(false, (300, 400), (500, 400));
+            WindowTools.RequestClose(Layer);
+            Wait.Until("çizim kapandı", () => WpfHost.Do(() => _draw.State) == DrawState.Off, 2000);
+            Assert.Equal(IntPtr.Zero, Layer);
+            WpfHost.Do(() => _draw.Go(DrawState.Drawing));
+            Drag(false, (300, 400), (500, 400));
+            Expect("yeniden çizer", 400, 400, Red);
+        }
+
+        [Fact]
+        public void Degismeyen_kalinlik_diske_yazilmaz()
+        {
+            WpfHost.Do(() => { _draw.SetSize(2); var before = _saves; _draw.SetSize(3); _draw.SetSize(9); Assert.Equal(before, _saves); });
+        }
+
+        [Fact]
         public void Renk_secimi_araca_gore_saklanir()
         {
             WpfHost.Do(() =>
@@ -182,6 +200,28 @@ namespace Fosfor.Tests
             Assert.InRange(WindowTools.Of(Process.GetCurrentProcess().Id, "Fosfor tıklaması").Count, 1, 6);
             Wait.Until("kapandı", () => Window("Fosfor tıklaması") == IntPtr.Zero);
             WpfHost.Do(rings.Dispose);
+        }
+
+        [UnlockedFact]
+        public void Caps_Lock_harfin_buyuklugune_yansir()
+        {
+            var me = Process.GetCurrentProcess().Id;
+            using var windows = new TestWindows();
+            windows.Front(windows.Open(new Rectangle(50, 50, 300, 200), Color.White, "Yazı"));
+            var typed = new System.Collections.Concurrent.ConcurrentQueue<string>();
+            using var watcher = new InputWatcher();
+            watcher.KeyPressed += key => { if (key.Vk == 'A') typed.Enqueue(key.Typed); };
+            watcher.Watch(true, false);
+            SendKeys2.Tap(me, (byte)'A');
+            SendKeys2.Tap(me, 0x14);
+            try { SendKeys2.Tap(me, (byte)'A'); }
+            finally { SendKeys2.Tap(me, 0x14); }
+            SendKeys2.Tap(me, (byte)'A');
+            Wait.Until("üç harf", () => typed.Count == 3);
+            var letters = typed.ToArray();
+            Assert.Equal(letters[0], letters[2]);
+            Assert.NotEqual(letters[0], letters[1]);
+            Assert.Equal("a", letters[1].ToLowerInvariant());
         }
 
         [Fact]

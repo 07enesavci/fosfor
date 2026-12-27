@@ -53,12 +53,24 @@ namespace Common.Tests
             System.Threading.Thread.Sleep(60);
         }
 
+        /// <summary>Düğmeye gerçek fareyle basar. Windows öne gelme iznini yalnızca gerçek girdi alan programa verir.</summary>
+        public static void RealClick(int pid, System.Windows.Automation.AutomationElement element)
+        {
+            var r = element.Current.BoundingRectangle;
+            RealDrag(pid, ((int)(r.Left + r.Width / 2), (int)(r.Top + r.Height / 2)));
+        }
+
         /// <summary>Beklenen program önde değilse gerçek girdi göndermez; tuşlar kullanıcının penceresine gitmesin.</summary>
         public static void RequireFront(int pid) => Wait.Until("beklenen program önde", () =>
         {
             GetWindowThreadProcessId(TestWindows.GetForegroundWindow(), out var front);
             return front == pid;
         }, 3000);
+
+        /// <summary>Alt+F4 ile aynı ileti.</summary>
+        public static void RequestClose(IntPtr window) => PostMessageW(window, 0x0112, new IntPtr(0xF060), IntPtr.Zero);
+
+        [DllImport("user32.dll")] private static extern bool PostMessageW(IntPtr w, uint msg, IntPtr a, IntPtr b);
 
         public static int ExStyle(IntPtr window) => GetWindowLongW(window, -20);
 

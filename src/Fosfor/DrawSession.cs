@@ -103,6 +103,13 @@ namespace Fosfor
                 overlay.LostMouseCapture += (_, __) => End();
                 overlay.MouseWheel += (_, e) => SetSize(_settings.Size + Math.Sign(e.Delta));
                 overlay.PreviewKeyDown += OnKey;
+                // Alt+F4 yalnızca katmanı kapatırsa araç çubuğu tek başına kalır; çizimi bütünüyle bitir.
+                overlay.Closing += (_, e) =>
+                {
+                    if (State == DrawState.Off) return;
+                    e.Cancel = true;
+                    overlay.Dispatcher.BeginInvoke(new Action(() => Go(DrawState.Off)));
+                };
                 overlay.Activated += (_, __) => _toolbar?.ToTop();
                 overlay.Show();
                 _overlays.Add(overlay);
@@ -221,7 +228,14 @@ namespace Fosfor
             Update();
         }
 
-        public void SetSize(int size) { _settings.Size = Math.Max(0, Math.Min(Palette.Sizes.Length - 1, size)); Update(); }
+        public void SetSize(int size)
+        {
+            size = Math.Max(0, Math.Min(Palette.Sizes.Length - 1, size));
+            if (size == _settings.Size) return; // tekerlek sınırdayken de döner
+            _settings.Size = size;
+            Update();
+        }
+
         public void SetFading(bool on) { _settings.Fading = on; Update(); }
 
         private void Update() { _toolbar?.Refresh(); _save(); }

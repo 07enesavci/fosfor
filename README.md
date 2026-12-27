@@ -1,5 +1,9 @@
 # Fosfor
 
+[![CI](https://github.com/07enesavci/fosfor/actions/workflows/ci.yml/badge.svg)](https://github.com/07enesavci/fosfor/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/github/license/07enesavci/fosfor)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/07enesavci/fosfor?sort=semver)](https://github.com/07enesavci/fosfor/releases)
+
 Ekranın üstüne çizer, bastığın tuşları ve tıkladığın yerleri gösterir. Ders anlatan, sunum yapan ve video çekenler için.
 
 <img src="docs/fosfor.png" width="392" alt="Fosfor penceresi"> <br>

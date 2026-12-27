@@ -43,7 +43,7 @@ namespace Fosfor
             var clicks = _tray.Add("Tıklamaları göster", () => _presenter.Set(_presenter.Keys, !_presenter.Clicks));
             _tray.Add("Pencereyi aç", ShowWindow);
             _tray.AddLine();
-            _tray.Add("Çık", Shutdown);
+            _tray.Add("Çık", AppHost.Quit);
             _tray.OnOpening(() =>
             {
                 draw.Text = _draw.State == DrawState.Off ? "Ekrana çiz" : "Çizimi bitir";
